@@ -1,6 +1,6 @@
 # FT6146-M00 capacitive touch panel driver library release notes
 
-This library provides functions to support Capacitive Touch Panel (CTP) of 1.43 inch AMOLED circular wearable display driven by FT6146-M00 controller. This 1.43 inch 466 x 466 pixels MIPI DSI AMOLED display is used with PSOC&trade; Edge E84 Evaluation Kit.
+This library provides functions to support Capacitive Touch Panel (CTP) of 1.43-inch AMOLED circular wearable display driven by FT6146-M00 controller. This 1.43-inch 466x466 MIPI DSI AMOLED display is used with the PSOC&trade; Edge E84 Evaluation Kit.
 
 ## What's included?
 
@@ -11,6 +11,10 @@ This library provides functions to support Capacitive Touch Panel (CTP) of 1.43 
 See the [README.md](./README.md) and the [API reference guide](./API_reference.md) for a complete description of the touch-ctp-ft6146-m00.
 
 ## What changed?
+
+#### v1.0.1
+
+* Readme updates
 
 #### v1.0.0
 

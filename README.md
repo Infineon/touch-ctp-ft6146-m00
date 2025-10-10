@@ -2,7 +2,14 @@
 
 ## Overview
 
-This library provides functions to support Capacitive Touch Panel (CTP) of 1.43 inch AMOLED circular wearable display driven by FT6146-M00 controller. This 1.43 inch 466 x 466 pixels MIPI DSI AMOLED display is used with PSOC&trade; Edge E84 Evaluation Kit.
+This library provides functions to support Capacitive Touch Panel (CTP) on 1.43-inch AMOLED round wearable display driven by FT6146-M00 controller. This 1.43-inch MIPI DSI AMOLED display is used with PSOC&trade; Edge E84 Evaluation Kit.
+This touch driver supports following round AMOLED panel:
+
+**Table 1. Display panel details**
+
+Display MPN | Display details | Manufacturer name | Manufacturer contact details
+------------|-----------------|-------------------|-----------------------------
+1.43” LTPS-AMOLED (Oncell) | 1.43-inch 466x466 AMOLED+CTP MIPI-DSI Display | DAS Industry Limited | sales06@das-tek.com <br> Contact person: Yuki Yang <br> https://www.dastek-lcd.com/ <br>
 
 ## Features
 
@@ -30,110 +37,110 @@ Follow the steps below to add the driver in a graphics application for PSOC&trad
 
 5. Use the driver APIs in the application as shown in the following code snippet:
 
-    ```cpp
-    #include "mtb_ctp_ft6146.h"
-    #include "cybsp.h"
+   ```cpp
+   #include "mtb_ctp_ft6146.h"
+   #include "cybsp.h"
 
-    /***************************************************************************
-    * Macros
-    ***************************************************************************/
-    #define INT_PRIORITY (2UL)
-    /* Following GPIO pins should be configured per board schematics in the
-     * Device Configurator. 
-     * The values provided here serve as an example from driver API usage
-     * perspective.
-     */
-     #define INT_PIN_NUM (2U)
-     #define RST_PIN_NUM (3U)
-     #define MAX_TOUCH_COORDINATE (465U)
-
-
-    /***************************************************************************
-    * Global Variables
-    ***************************************************************************/
-    cy_stc_scb_i2c_context_t i2c_controller_context;
-
-    cy_stc_sysint_t mI2C_SCB_IRQ_cfg =
-    {
-        .intrSrc      = CYBSP_I2C_CONTROLLER_IRQ,
-        .intrPriority = INT_PRIORITY
-    };
+   /****************************************************************************
+   * Macros
+   ****************************************************************************/
+   #define INT_PRIORITY (2UL)
+   /* Following GPIO pins should be configured per board schematics in the
+    * Device Configurator. 
+    * The values provided here serve as an example from driver API usage
+    * perspective.
+    */
+   #define INT_PIN_NUM (2U)
+   #define RST_PIN_NUM (3U)
+   #define MAX_TOUCH_COORDINATE (465U)
 
 
-    /***************************************************************************
-    * Function name: i2c_interrupt_callback
-    ***************************************************************************/
-    void i2c_interrupt_callback(void)
-    {
-        Cy_SCB_I2C_Interrupt(CYBSP_I2C_CONTROLLER_HW, &i2c_controller_context);
-    }
+   /****************************************************************************
+   * Global Variables
+   ****************************************************************************/
+   cy_stc_scb_i2c_context_t i2c_controller_context;
+
+   cy_stc_sysint_t mI2C_SCB_IRQ_cfg =
+   {
+       .intrSrc      = CYBSP_I2C_CONTROLLER_IRQ,
+       .intrPriority = INT_PRIORITY
+   };
 
 
-    /***************************************************************************
-    * Code
-    ***************************************************************************/
-    int main(void)
-    {
-        cy_en_scb_i2c_status_t i2c_status;
-        cy_rslt_t result;
-        int x = 0;
-        int y = 0;
+   /****************************************************************************
+   * Function name: i2c_interrupt_callback
+   ****************************************************************************/
+   void i2c_interrupt_callback(void)
+   {
+       Cy_SCB_I2C_Interrupt(CYBSP_I2C_CONTROLLER_HW, &i2c_controller_context);
+   }
 
-        mtb_ctp_ft6146_config_t ft6146_params =
-        {
-            .scb_inst    = CYBSP_I2C_CONTROLLER_HW,
-            .i2c_context = &i2c_controller_context,
-            .rst_port    = GPIO_PRT17,
-            .int_port    = GPIO_PRT17,
-            .rst_pin     = RST_PIN_NUM,
-            .int_pin     = INT_PIN_NUM,
-            .int_num     = ioss_interrupts_gpio_17_IRQn,
-        };
 
-        /* Configures SCB0 as I2C controller. */
-        i2c_status = Cy_SCB_I2C_Init(CYBSP_I2C_CONTROLLER_HW, &CYBSP_I2C_CONTROLLER_config, &i2c_controller_context);
-        if (CY_SCB_I2C_SUCCESS != i2c_status )
-        {
-            /* Handles possible errors. */
-            CY_ASSERT(0);
-        }
+   /****************************************************************************
+   * Code
+   ****************************************************************************/
+   int main(void)
+   {
+       cy_en_scb_i2c_status_t i2c_status;
+       cy_rslt_t result;
+       int x = 0;
+       int y = 0;
 
-        /* Interrupt initialization for SCB block */
-        Cy_SysInt_Init(&mI2C_SCB_IRQ_cfg, &i2c_interrupt_callback);
-        NVIC_EnableIRQ((IRQn_Type)mI2C_SCB_IRQ_cfg.intrSrc);
+       mtb_ctp_ft6146_config_t ft6146_params =
+       {
+           .scb_inst    = CYBSP_I2C_CONTROLLER_HW,
+           .i2c_context = &i2c_controller_context,
+           .rst_port    = GPIO_PRT17,
+           .int_port    = GPIO_PRT17,
+           .rst_pin     = RST_PIN_NUM,
+           .int_pin     = INT_PIN_NUM,
+           .int_num     = ioss_interrupts_gpio_17_IRQn,
+       };
 
-        /* Enable I2C */
-        Cy_SCB_I2C_Enable(CYBSP_I2C_CONTROLLER_HW);
+       /* Configures SCB0 as I2C controller. */
+       i2c_status = Cy_SCB_I2C_Init(CYBSP_I2C_CONTROLLER_HW, &CYBSP_I2C_CONTROLLER_config, &i2c_controller_context);
+       if (CY_SCB_I2C_SUCCESS != i2c_status )
+       {
+           /* Handles possible errors. */
+           CY_ASSERT(0);
+       }
 
-        /* Initialize FT6146 touch driver */
-        result = mtb_ctp_ft6146_init(&ft6146_params);
-        if (CY_RSLT_SUCCESS == result)
-        {
-            /* Check if touch event is detected */
-            if (ft6146_params.touch_event)
-            {
-                /* Read touch coordinates */
-                i2c_status = mtb_ctp_ft6146_get_single_touch(&x, &y);
-                if (CY_SCB_I2C_SUCCESS != i2c_status)
-                {
-                    CY_ASSERT(0);
-                }
-                ft6146_params.touch_event = false;
-            }
-        }
+       /* Interrupt initialization for SCB block */
+       Cy_SysInt_Init(&mI2C_SCB_IRQ_cfg, &i2c_interrupt_callback);
+       NVIC_EnableIRQ((IRQn_Type)mI2C_SCB_IRQ_cfg.intrSrc);
 
-        /* The Display panel and the touch panel are skewed by
-         * 180 degrees. So to align the display and touch panel axis
-         * we transpose the x-axis 
-         */
-        int touch_x = MAX_TOUCH_COORDINATE - x;
-        int touch_y = y;
+       /* Enable I2C */
+       Cy_SCB_I2C_Enable(CYBSP_I2C_CONTROLLER_HW);
 
-        for (;;)
-        {
-        }
-    }
-    ```
+       /* Initialize FT6146 touch driver */
+       result = mtb_ctp_ft6146_init(&ft6146_params);
+       if (CY_RSLT_SUCCESS == result)
+       {
+           /* Check if touch event is detected */
+           if (ft6146_params.touch_event)
+           {
+               /* Read touch coordinates */
+               i2c_status = mtb_ctp_ft6146_get_single_touch(&x, &y);
+               if (CY_SCB_I2C_SUCCESS != i2c_status)
+               {
+                   CY_ASSERT(0);
+               }
+               ft6146_params.touch_event = false;
+           }
+       }
+
+       /* The Display panel and the touch panel are skewed by
+        * 180 degrees. So to align the display and touch panel axis
+        * we transpose the x-axis 
+        */
+       int touch_x = MAX_TOUCH_COORDINATE - x;
+       int touch_y = y;
+
+       for (;;)
+       {
+       }
+   }
+   ```
 ## More information
 
 For more information, see the following documents:
